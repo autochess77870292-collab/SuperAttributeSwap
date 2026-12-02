@@ -3,10 +3,12 @@ package com.example.attributeswap;
 import com.example.attributeswap.util.EnchantUtil;
 import com.example.attributeswap.util.HotbarUtil;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.Holder;
 import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.LivingEntity;
@@ -44,11 +46,6 @@ public final class AttributeSwapFeature {
         nextSwapAllowedMs = 0;
     }
 
-    // ---------- События (вызываются из миксинов) ----------
-
-    /**
-     * Вызывается из MinecraftClientMixin при атаке (startAttack).
-     */
     public void onDoAttack() {
         if (!enabled) return;
         if (minecraft.hitResult == null || minecraft.hitResult.getType() == HitResult.Type.BLOCK) return;
@@ -70,9 +67,6 @@ public final class AttributeSwapFeature {
         doSwap(AttributeSwapConfig.targetSlot - 1);
     }
 
-    /**
-     * Вызывается из ClientPlayerInteractionManagerMixin при атаке по сущности.
-     */
     public void onAttackEntity(Entity target) {
         if (!enabled) return;
         if (!canSwapByWeapon()) return;
@@ -80,17 +74,12 @@ public final class AttributeSwapFeature {
         performSwap(target);
     }
 
-    /**
-     * Вызывается каждый клиентский тик из AttributeSwapClient.
-     */
     public void onTick() {
         if (!enabled || !awaitingBack) return;
         if (backTimer-- > 0) return;
         HotbarUtil.swapBack();
         awaitingBack = false;
     }
-
-    // ---------- Ядро логики ----------
 
     private void performSwap(Entity target) {
         if (awaitingBack) return;
@@ -106,7 +95,7 @@ public final class AttributeSwapFeature {
         if (awaitingBack) return;
         if (minecraft.player == null) return;
         if (slotIndex < 0 || slotIndex > 8) return;
-        if (slotIndex == minecraft.player.getInventory().selected) return;
+        if (slotIndex == minecraft.player.getInventory().getSelectedSlot()) return;
         if (!antiCheatAllowsSwap()) return;
         if (!HotbarUtil.swapTo(slotIndex)) return;
 
@@ -118,11 +107,8 @@ public final class AttributeSwapFeature {
     private boolean antiCheatAllowsSwap() {
         if (AttributeSwapConfig.antiCheatMode == SwapEnums.AntiCheatMode.Off) return true;
         if (minecraft.player == null || minecraft.level == null) return false;
-
         if (AttributeSwapConfig.noSwapWhileUsing && minecraft.player.isUsingItem()) return false;
         if (System.currentTimeMillis() < nextSwapAllowedMs) return false;
-
-        // 4% шанс полностью пропустить свап (имитация человеческого фактора)
         return ThreadLocalRandom.current().nextInt(100) >= 4;
     }
 
@@ -156,7 +142,6 @@ public final class AttributeSwapFeature {
         if (minecraft.player == null) return -1;
         ItemStack current = minecraft.player.getMainHandItem();
 
-        // 1. Ломаем щит топором, если цель блокирует
         if (target instanceof LivingEntity living && living.isBlocking()
                 && AttributeSwapConfig.smartShieldBreak) {
             if (current.is(ItemTags.AXES)) return -1;
@@ -170,11 +155,21 @@ public final class AttributeSwapFeature {
         boolean isLiving = target instanceof LivingEntity;
         boolean isPlayer = target instanceof Player;
         boolean onFire = target != null && target.isOnFire();
-        boolean undead = target != null && target.getType().is(EntityTypeTags.SENSITIVE_TO_SMITE);
-        boolean arthropod = target != null && target.getType().is(EntityTypeTags.SENSITIVE_TO_BANE_OF_ARTHROPODS);
-        boolean aquatic = target != null && target.getType().is(EntityTypeTags.SENSITIVE_TO_IMPALING);
+
+        boolean undead = false;
+        boolean arthropod = false;
+        boolean aquatic = false;
+
+        if (target != null) {
+            // В 26.2 используем isIn для тегов
+            undead = target.getType().isIn(EntityTypeTags.SENSITIVE_TO_SMITE);
+            arthropod = target.getType().isIn(EntityTypeTags.SENSITIVE_TO_BANE_OF_ARTHROPODS);
+            aquatic = target.getType().isIn(EntityTypeTags.SENSITIVE_TO_IMPALING);
+        }
+
         boolean fireResist = isLiving && (((LivingEntity) target).hasEffect(MobEffects.FIRE_RESISTANCE)
                 || hasFireProtectionArmor((LivingEntity) target));
+
         double armor = isLiving ? ((LivingEntity) target).getAttributeValue(Attributes.ARMOR) : 0;
         float health = isLiving ? ((LivingEntity) target).getHealth() : 0;
 
@@ -183,7 +178,7 @@ public final class AttributeSwapFeature {
                 onFire, fireResist, undead, arthropod, aquatic, armor, health);
 
         for (int i = 0; i < 9; i++) {
-            if (i == minecraft.player.getInventory().selected) continue;
+            if (i == minecraft.player.getInventory().getSelectedSlot()) continue;
             ItemStack stack = minecraft.player.getInventory().getItem(i);
             if (stack.isEmpty() && !durability) continue;
 
@@ -198,11 +193,10 @@ public final class AttributeSwapFeature {
     }
 
     private boolean isWithinMeleeRange(EntityHitResult hitResult) {
-        double range = minecraft.player.getEntityInteractionRange();
+        // В 26.2 дистанция взаимодействия читается через атрибут
+        double range = minecraft.player.getAttributeValue(Attributes.ENTITY_INTERACTION_RANGE);
         return hitResult.getLocation().distanceToSqr(minecraft.player.getEyePosition()) <= range * range;
     }
-
-    // ---------- Оценка предметов ----------
 
     private double scoreItem(ItemStack stack, boolean falling, boolean durability,
                              boolean isLiving, boolean isPlayer, boolean onFire, boolean fireResist,
@@ -320,7 +314,8 @@ public final class AttributeSwapFeature {
 
     private boolean hasFireProtectionArmor(LivingEntity entity) {
         for (EquipmentSlot slot : EquipmentSlotGroup.ARMOR) {
-            ItemStack stack = entity.getEquippedStack(slot);
+            // В 26.2 метод называется getItemBySlot
+            ItemStack stack = entity.getItemBySlot(slot);
             if (stack.isEmpty()) continue;
             if (EnchantUtil.level(stack, Enchantments.FIRE_PROTECTION) > 0) return true;
         }
