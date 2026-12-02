@@ -16,10 +16,10 @@ public final class HotbarUtil {
     public static boolean swapTo(int slot) {
         if (minecraft.player == null) return false;
         if (slot < 0 || slot > 8) return false;
-        if (slot == minecraft.player.getInventory().selected) return false;
+        if (slot == minecraft.player.getInventory().getSelectedSlot()) return false;
 
-        previousSlot = minecraft.player.getInventory().selected;
-        minecraft.player.getInventory().selected = slot;
+        previousSlot = minecraft.player.getInventory().getSelectedSlot();
+        minecraft.player.getInventory().setSelectedSlot(slot);
 
         if (minecraft.getConnection() != null) {
             minecraft.getConnection().send(new ServerboundSetCarriedItemPacket(slot));
@@ -37,7 +37,7 @@ public final class HotbarUtil {
 
     private static void swapToRaw(int slot) {
         if (minecraft.player == null) return;
-        minecraft.player.getInventory().selected = slot;
+        minecraft.player.getInventory().setSelectedSlot(slot);
         if (minecraft.getConnection() != null) {
             minecraft.getConnection().send(new ServerboundSetCarriedItemPacket(slot));
         }
