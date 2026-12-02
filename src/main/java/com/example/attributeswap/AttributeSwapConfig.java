@@ -12,18 +12,21 @@ public final class AttributeSwapConfig {
     private static final Path FILE = FabricLoader.getInstance()
             .getConfigDir().resolve("attributeswap.json");
 
+    // General
     public static SwapEnums.Mode mode = SwapEnums.Mode.Simple;
     public static int targetSlot = 1;
     public static boolean swapOnMiss = false;
     public static boolean swapBack = true;
     public static int swapBackDelay = 2;
 
+    // Smart swapping
     public static boolean smartShieldBreak = true;
     public static boolean smartDurability = true;
     public static boolean swordSwapping = true;
     public static boolean maceSwapping = true;
     public static boolean otherSwapping = true;
 
+    // Sword enchants
     public static boolean enchantFireAspect = true;
     public static boolean enchantLooting = true;
     public static boolean enchantSharpness = true;
@@ -31,13 +34,16 @@ public final class AttributeSwapConfig {
     public static boolean enchantBaneOfArthropods = true;
     public static boolean enchantSweepingEdge = true;
 
+    // Mace enchants
     public static boolean regularMace = true;
     public static boolean enchantDensity = true;
     public static boolean enchantBreach = true;
     public static boolean enchantWindBurst = true;
 
+    // Other enchants
     public static boolean enchantImpaling = true;
 
+    // Weapon filter
     public static boolean onlyOnWeapon = false;
     public static boolean sword = true;
     public static boolean axe = true;
@@ -47,6 +53,7 @@ public final class AttributeSwapConfig {
     public static boolean mace = true;
     public static boolean trident = true;
 
+    // Anti-cheat
     public static SwapEnums.AntiCheatMode antiCheatMode = SwapEnums.AntiCheatMode.Basic;
     public static boolean noSwapWhileUsing = true;
 
