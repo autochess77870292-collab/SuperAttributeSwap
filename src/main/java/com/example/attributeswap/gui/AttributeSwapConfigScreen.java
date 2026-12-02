@@ -85,7 +85,7 @@ public class AttributeSwapConfigScreen extends Screen {
     }
 
     private <T> int addCycling(int cx, int step, String key, T[] values, T current, Consumer<T> setter) {
-        // В 26.2 класс может называться CyclingButton или CyclingButtonWidget
+        // В 26.2 класс может называться CycleButton или CyclingButton
         CyclingButton<T> btn = CyclingButton.builder(Component.translatable(key))
                 .values(values)
                 .initially(current)
@@ -101,7 +101,7 @@ public class AttributeSwapConfigScreen extends Screen {
         AbstractSliderButton slider = new AbstractSliderButton(
                 cx - 155, y, 310, 20,
                 Component.literal(key + ": " + (int) current),
-                (current - min) / (max - min) // значение от 0.0 до 1.0
+                (current - min) / (max - min)
         ) {
             @Override
             protected void applyValue() {
