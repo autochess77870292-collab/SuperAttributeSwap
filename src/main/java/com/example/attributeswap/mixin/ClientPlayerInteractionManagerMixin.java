@@ -11,6 +11,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(MultiPlayerGameMode.class)
 public class ClientPlayerInteractionManagerMixin {
+
     @Inject(method = "attack", at = @At("HEAD"))
     private void onAttack(Player player, Entity target, CallbackInfo ci) {
         AttributeSwapFeature.INSTANCE.onAttackEntity(target);
