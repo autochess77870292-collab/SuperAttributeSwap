@@ -2,11 +2,11 @@ package com.example.attributeswap.gui;
 
 import com.example.attributeswap.AttributeSwapConfig;
 import com.example.attributeswap.SwapEnums;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Checkbox;
-import net.minecraft.client.gui.components.CyclingButton;
+import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
@@ -67,7 +67,8 @@ public class AttributeSwapConfigScreen extends Screen {
                 b -> {
                     AttributeSwapConfig.save();
                     if (this.minecraft != null) {
-                        this.minecraft.setScreen(parent);
+                        // В 26.2 screen открывается через minecraft.gui
+                        this.minecraft.gui.setScreen(parent);
                     }
                 }
         ).bounds(cx - 100, this.height - 28, 200, 20).build());
@@ -85,8 +86,8 @@ public class AttributeSwapConfigScreen extends Screen {
     }
 
     private <T> int addCycling(int cx, int step, String key, T[] values, T current, Consumer<T> setter) {
-        // В 26.2 класс может называться CycleButton или CyclingButton
-        CyclingButton<T> btn = CyclingButton.builder(Component.translatable(key))
+        // В 26.2 используется CycleButton (Mojang) с билдером
+        CycleButton<T> btn = CycleButton.builder(Component.translatable(key))
                 .values(values)
                 .initially(current)
                 .onValueChange((button, value) -> setter.accept(value))
@@ -120,9 +121,10 @@ public class AttributeSwapConfigScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics gfx, int mouseX, int mouseY, float partialTick) {
-        super.render(gfx, mouseX, mouseY, partialTick);
-        gfx.drawCenteredString(this.font, this.title, this.width / 2, 10, 0xFFFFFF);
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+        // В 26.2 текст рисуется через graphics.text(...)
+        graphics.text(this.font, this.title.getString(), this.width / 2 - this.font.width(this.title) / 2, 10, 0xFFFFFF, true);
     }
 
     @Override
