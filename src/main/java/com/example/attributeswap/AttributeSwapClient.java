@@ -3,9 +3,10 @@ package com.example.attributeswap;
 import com.example.attributeswap.gui.AttributeSwapConfigScreen;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
-import org.lwjgl.glfw.GLFW;
+import net.minecraft.resources.Identifier;
+import com.mojang.blaze3d.platform.InputConstants;
 
 public class AttributeSwapClient implements ClientModInitializer {
     private KeyMapping toggleKey;
@@ -15,16 +16,23 @@ public class AttributeSwapClient implements ClientModInitializer {
     public void onInitializeClient() {
         AttributeSwapConfig.load();
 
-        toggleKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+        // В 26.2 категория создается через register и принимает Identifier
+        KeyMapping.Category category = KeyMapping.Category.register(
+                Identifier.fromNamespaceAndPath("attributeswap", "main")
+        );
+
+        toggleKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.attributeswap.toggle",
-                GLFW.GLFW_KEY_H,
-                "key.category.attributeswap.main"
+                InputConstants.Type.KEYSYM,
+                InputConstants.KEY_H,
+                category
         ));
 
-        configKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+        configKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.attributeswap.config",
-                GLFW.GLFW_KEY_RIGHT_SHIFT,
-                "key.category.attributeswap.main"
+                InputConstants.Type.KEYSYM,
+                InputConstants.KEY_RIGHT_SHIFT,
+                category
         ));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
