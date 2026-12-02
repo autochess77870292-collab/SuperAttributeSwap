@@ -19,11 +19,16 @@ jobs:
           java-version: '25'
           distribution: 'temurin'
 
+      - name: setup gradle (with cache)
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: false
+
       - name: make gradle wrapper executable
         run: chmod +x ./gradlew
 
       - name: build
-        run: ./gradlew build
+        run: ./gradlew build --no-daemon
 
       - name: capture build artifacts
         uses: actions/upload-artifact@v4
