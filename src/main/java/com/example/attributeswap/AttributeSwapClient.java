@@ -1,12 +1,12 @@
 package com.example.attributeswap;
 
 import com.example.attributeswap.gui.AttributeSwapConfigScreen;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.resources.Identifier;
-import com.mojang.blaze3d.platform.InputConstants;
 
 public class AttributeSwapClient implements ClientModInitializer {
     private KeyMapping toggleKey;
@@ -16,7 +16,6 @@ public class AttributeSwapClient implements ClientModInitializer {
     public void onInitializeClient() {
         AttributeSwapConfig.load();
 
-        // В 26.2 категория создается через register и принимает Identifier
         KeyMapping.Category category = KeyMapping.Category.register(
                 Identifier.fromNamespaceAndPath("attributeswap", "main")
         );
@@ -31,7 +30,7 @@ public class AttributeSwapClient implements ClientModInitializer {
         configKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.attributeswap.config",
                 InputConstants.Type.KEYSYM,
-                InputConstants.KEY_RIGHT_SHIFT,
+                InputConstants.KEY_RSHIFT, // В 26.2 используется KEY_RSHIFT
                 category
         ));
 
@@ -40,7 +39,8 @@ public class AttributeSwapClient implements ClientModInitializer {
                 AttributeSwapFeature.INSTANCE.toggle();
             }
             if (configKey.consumeClick()) {
-                client.setScreen(new AttributeSwapConfigScreen(null));
+                // В 26.2 screen открывается через client.gui
+                client.gui.setScreen(new AttributeSwapConfigScreen(null));
             }
             AttributeSwapFeature.INSTANCE.onTick();
         });
