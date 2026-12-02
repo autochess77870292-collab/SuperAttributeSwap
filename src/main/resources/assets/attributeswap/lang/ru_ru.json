@@ -1,0 +1,25 @@
+{
+  "key.category.attributeswap.main": "Attribute Swap",
+  "key.attributeswap.toggle": "Переключить Attribute Swap",
+  "key.attributeswap.config": "Открыть настройки Attribute Swap",
+
+  "attributeswap.config.title": "Настройки Attribute Swap",
+  "attributeswap.config.general": "Основные",
+  "attributeswap.config.smart_swapping": "Умный свап",
+  "attributeswap.config.anti_cheat": "Античит",
+
+  "attributeswap.config.mode": "Режим",
+  "attributeswap.config.target_slot": "Целевой слот",
+  "attributeswap.config.swap_on_miss": "Свап при промахе",
+  "attributeswap.config.swap_back": "Возвращать слот обратно",
+  "attributeswap.config.swap_back_delay": "Задержка возврата",
+
+  "attributeswap.config.smart_shield_break": "Умный слом щита",
+  "attributeswap.config.smart_durability": "Экономия прочности",
+  "attributeswap.config.sword_swapping": "Свап для мечей",
+  "attributeswap.config.mace_swapping": "Свап для булавы",
+  "attributeswap.config.other_swapping": "Прочий свап",
+
+  "attributeswap.config.anti_cheat_mode": "Режим античита",
+  "attributeswap.config.no_swap_while_using": "Не свапать при использовании предмета"
+}
